@@ -214,7 +214,7 @@ end
 
 // load-use: instruction in EX is a LW whose rd is a source (rs1/rs2) of the instruction in ID
 //assign load_use_hazard = id_ex_mem_to_reg && (id_ex_rd != 0) && (id_ex_rd == rs1 || id_ex_rd == rs2);
-assign load_use_hazard = 1'b0;
+assign load_use_hazard = 1'b0; // check for TB
 
 
 // ---------- EX/MEM ----------
