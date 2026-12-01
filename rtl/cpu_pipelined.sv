@@ -11,6 +11,8 @@ logic [31:0] instruction;
 logic [31:0] next_pc;
 
 logic load_use_hazard;
+logic branch_taken;
+logic [31:0] branch_target ; 
 
  program_counter pc_inst (
         .clk(clk),
@@ -24,8 +26,10 @@ instruction_memory instruction_memory_inst (
         .instruction(instruction)
     );
 
-// stall: on load-use hazard hold pc, otherwise advance to the next instruction
-assign next_pc = load_use_hazard ? pc :pc + 32'd4;//enable flag 
+assign next_pc = load_use_hazard ? pc :
+                branch_taken ? branch_target :
+                pc + 32'd4;
+// stall: hold pc, branch: jump to target, else pc + 4.
   
 
 // ---------- IF/ID ----------
@@ -43,7 +47,17 @@ always_ff @(posedge clk) begin
     end
     else 
     begin
-        if (load_use_hazard==0)
+
+        if (load_use_hazard)             // stall: hold IF/ID
+        begin
+            // no assignment -> IF/ID keeps its value. ---> stall
+        end
+        else if (branch_taken)           // branch taken -> flush: insert NOP
+        begin
+            if_id_pc          <= pc;
+            if_id_instruction <= 32'h00000013;   // addi x0,x0,0
+        end
+        else                             // normal: copy from IF
         begin
             if_id_pc          <= pc;
             if_id_instruction <= instruction;
@@ -180,22 +194,23 @@ always_ff @(posedge clk) begin
     else 
     begin
 
-        if (!load_use_hazard)
+        if ((load_use_hazard)||( branch_taken))
             begin
-                id_ex_reg_write  <=reg_write;
-                id_ex_mem_to_reg <= mem_to_reg;
-                id_ex_mem_write <= mem_write;
-                id_ex_alu_src <= alu_src;
-                id_ex_branch <=  branch ;
-
-            end
-            else begin
+                
                 id_ex_reg_write  <=1'b0;
                 id_ex_mem_to_reg <= 1'b0;
                 id_ex_mem_write <= 1'b0;
                 id_ex_alu_src <= 1'b0;
                 id_ex_branch <= 1'b0;
 
+            end
+            else begin
+
+                id_ex_reg_write  <=reg_write;
+                id_ex_mem_to_reg <= mem_to_reg;
+                id_ex_mem_write <= mem_write;
+                id_ex_alu_src <= alu_src;
+                id_ex_branch <=  branch ;
             end
 
         id_ex_pc         <= if_id_pc ;
@@ -268,7 +283,7 @@ assign forwarded_b = (forward_b == 2'b10) ? ex_mem_alu_result :
 logic [31:0] alu_b;
 logic [31:0] alu_result;
 logic alu_zero;
-logic branch_taken;
+
  
 alu alu_inst (
     .a(forwarded_a),
@@ -278,6 +293,7 @@ alu alu_inst (
     .zero(alu_zero)
 );
 
+assign branch_target = id_ex_pc + id_ex_immediate;
 assign branch_taken = id_ex_branch && alu_zero; // will impact next_pc 
 assign alu_b = (id_ex_alu_src == 0) ? forwarded_b : id_ex_immediate;
 
