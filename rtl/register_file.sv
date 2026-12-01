@@ -1,11 +1,15 @@
 
+// Register file: 32 registers x 32 bits, 2 read ports, 1 write port.
+// BYPASS = 0 : plain read (single-cycle CPU).
+// BYPASS = 1 : write-through read for the pipelined CPU. If the WB stage
+//              writes rd in this cycle and ID reads the same register,
+//              the new value (write_data) is returned instead of the old one.
+
+
 // reigister file
 
 
-// ADD x5,rs1,rs2 --
-
-
-module register_file (
+module register_file #(parameter BYPASS = 0) (
     input  logic        clk,
     input  logic        write_enable,
 
@@ -34,11 +38,11 @@ always_ff @(posedge clk) begin
 end
 
 assign read_data1 = (rs1 == 0)                 ? 32'b0 :
-        (write_enable && rd != 0 && rd == rs1) ? write_data :
+        (BYPASS && write_enable && rd != 0 && rd == rs1) ? write_data :
         registers[rs1]
     ;
 assign read_data2 = (rs2 == 0)                 ? 32'b0 :
-        (write_enable && rd != 0 && rd == rs2) ? write_data :
+        (BYPASS && write_enable && rd != 0 && rd == rs2) ? write_data :
         registers[rs2]
     ;
 endmodule

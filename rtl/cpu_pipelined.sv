@@ -134,7 +134,7 @@ logic [4:0]  mem_wb_rd;
 logic [31:0] write_back_data;
 
 // ---------- Register File ----------
-register_file register_file_inst (
+register_file #(.BYPASS(1)) register_file_inst (
     .clk(clk),
     .write_enable(mem_wb_reg_write),   // write side: from WB
     .rd(mem_wb_rd),                    // write side: from WB
