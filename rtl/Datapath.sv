@@ -124,7 +124,7 @@ register_file register_file_inst (
 data_memory data_memory_inst (
     .clk(clk),
     .mem_write(mem_write),
-    .address(alu_result),//the result is the new adress
+    .address(alu_result),         //the result is the new adress
     .write_data(read_data2),      // Data to store in memory (used by SW)
     .read_data(memory_read_data)  // Data read from memory (used by LW)
 );
