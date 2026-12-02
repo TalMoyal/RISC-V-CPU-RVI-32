@@ -1,6 +1,7 @@
 module cpu (
     input logic clk,
-    input logic reset
+    input logic reset,
+    output logic [31:0] debug_wb_data
 );
 
     logic [31:0] pc;
@@ -35,5 +36,7 @@ module cpu (
     assign branch_target = pc + branch_immediate;
 
     assign next_pc = branch_taken ? branch_target : (pc + 32'd4);  //branch_taken = 1 -> branch target , else pc+=4
+    
+    assign debug_wb_data = write_back_data;  // output for synthesis: keeps the CPU logic alive
     
 endmodule

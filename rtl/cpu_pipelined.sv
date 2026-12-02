@@ -2,7 +2,8 @@
 
 module cpu_pipelined (
     input logic clk,
-    input logic reset
+    input logic reset,
+    output logic [31:0] debug_wb_data
 );
 
 // ---------- IF ---------
@@ -380,7 +381,7 @@ always_ff @(posedge clk) begin
 end
 
 assign write_back_data = (mem_wb_mem_to_reg == 0) ? mem_wb_alu_result : mem_wb_read_data;
- 
+assign debug_wb_data = write_back_data; //output for synthesis
 
 
 endmodule
