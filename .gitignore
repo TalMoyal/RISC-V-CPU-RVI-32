@@ -1,0 +1,13 @@
+# Simulation outputs (iverilog / vvp)
+*.out
+*.vcd
+
+# Verilator build output
+obj_dir/
+
+# Quartus project folders (generated, very large)
+quartus_*/
+
+# Editor and OS files
+.vscode/
+.DS_Store
