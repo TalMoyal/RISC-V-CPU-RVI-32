@@ -1,6 +1,7 @@
 # Simulation outputs (iverilog / vvp)
 *.out
 *.vcd
+build/
 
 # Verilator build output
 obj_dir/
