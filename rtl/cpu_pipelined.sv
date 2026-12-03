@@ -295,7 +295,9 @@ alu alu_inst (
 );
 
 assign branch_target = id_ex_pc + id_ex_immediate;
-assign branch_taken = id_ex_branch && (forwarded_a == forwarded_b); //() aluzero). will impact next_pc 
+assign branch_taken = id_ex_branch && (forwarded_a == forwarded_b); 
+// BEQ: dedicated equality compare on the forwarded operands, not through the ALU
+
 assign alu_b = (id_ex_alu_src == 0) ? forwarded_b : id_ex_immediate;
 
 
